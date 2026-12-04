@@ -11,6 +11,8 @@ import de.fisch981.scadroid.engine.TriangleMesh
 import de.fisch981.scadroid.model.CustomizerParam
 import de.fisch981.scadroid.model.RenderState
 import de.fisch981.scadroid.nativebridge.OpenSCADEngine
+import de.fisch981.scadroid.ui.i18n.LanguageManager
+import de.fisch981.scadroid.ui.i18n.Strings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -40,7 +42,7 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
     private val projectFile = File(application.filesDir, "current_project.scad")
 
     companion object {
-        val DEFAULT_SAMPLE_CODE = """
+        val DEFAULT_SAMPLE_CODE_DE = """
             // SCADroid parametrisches Modell
             /* [Geometrie] */
             breite = 30; // [10:1:60]
@@ -55,12 +57,38 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
                 cylinder(r = bohrung, h = hoehe + 4, center = true);
             }
         """.trimIndent()
+
+        val DEFAULT_SAMPLE_CODE_EN = """
+            // SCADroid parametric model
+            /* [Geometry] */
+            width = 30; // [10:1:60]
+            height = 15; // [5:1:40]
+            hole = 7; // [2:1:14]
+
+            /* [Quality] */
+            ${'$'}fn = 32;
+
+            difference() {
+                cube([width, width, height], center = true);
+                cylinder(r = hole, h = height + 4, center = true);
+            }
+        """.trimIndent()
+
+        val DEFAULT_SAMPLE_CODE = DEFAULT_SAMPLE_CODE_DE
+
+        fun defaultSampleCode(isGerman: Boolean): String =
+            if (isGerman) DEFAULT_SAMPLE_CODE_DE else DEFAULT_SAMPLE_CODE_EN
     }
+
+    private fun currentStrings(): Strings =
+        LanguageManager.resolveStrings(LanguageManager.getSavedLanguage(getApplication()))
 
     private val _code = MutableStateFlow(loadInitialCode())
     val code: StateFlow<String> = _code.asStateFlow()
 
-    private val _currentFileName = MutableStateFlow<String>(prefs.getString("current_file_name", "modell.scad") ?: "modell.scad")
+    private val _currentFileName = MutableStateFlow<String>(
+        prefs.getString("current_file_name", currentStrings().defaultFileName) ?: currentStrings().defaultFileName
+    )
     val currentFileName: StateFlow<String> = _currentFileName.asStateFlow()
 
     private val _currentFileUri = MutableStateFlow<Uri?>(
@@ -88,7 +116,10 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
     private var paramRenderJob: Job? = null
     private var evaluateJob: Job? = null
 
-    private val _logOutput = MutableStateFlow("[${timeFormat.format(Date())}] SCADroid IDE initialisiert.\n[${timeFormat.format(Date())}] Berechne 3D-Initialmodell...")
+    private val _logOutput = MutableStateFlow(
+        "[${timeFormat.format(Date())}] ${currentStrings().logInitialized}\n" +
+        "[${timeFormat.format(Date())}] ${currentStrings().logEvaluatingInitial}"
+    )
     val logOutput: StateFlow<String> = _logOutput.asStateFlow()
 
     init {
@@ -105,10 +136,10 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
             if (projectFile.exists() && projectFile.length() > 0) {
                 projectFile.readText()
             } else {
-                DEFAULT_SAMPLE_CODE
+                defaultSampleCode(currentStrings().isGerman)
             }
         } catch (_: Exception) {
-            DEFAULT_SAMPLE_CODE
+            defaultSampleCode(currentStrings().isGerman)
         }
     }
 
@@ -117,10 +148,10 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
             try {
                 val version = OpenSCADEngine.getEngineVersion()
                 _engineVersion.value = version
-                appendLog("Native NDK-Bibliothek geladen: $version")
+                appendLog(currentStrings().logNdkLoaded(version))
             } catch (e: Throwable) {
                 _engineVersion.value = "OpenSCAD Engine v0.1.0"
-                appendLog("NDK-Hinweis: ${e.message}")
+                appendLog(currentStrings().logNdkNotice(e.message))
             }
         }
     }
@@ -204,48 +235,71 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
             try {
                 projectFile.writeText(codeToSave)
             } catch (e: Exception) {
-                appendLog("Auto-Save Fehler: ${e.message}")
+                appendLog(currentStrings().logAutoSaveError(e.message))
             }
         }
     }
 
     fun saveCurrentProject() {
+        val s = currentStrings()
         saveCodeInternal(_code.value)
-        appendLog("Projekt erfolgreich gespeichert.")
-        _statusMessage.value = "Projekt gespeichert"
+        appendLog(s.logProjectSaved)
+        _statusMessage.value = s.statusProjectSaved
     }
 
     fun newProject() {
+        val s = currentStrings()
         val emptyTemplate = "\$fn = 32;\n"
         paramOverrides.clear()
         paramBoundsCache.clear()
         _code.value = emptyTemplate
         _currentFileUri.value = null
-        _currentFileName.value = "neues_modell.scad"
+        _currentFileName.value = s.newModelFileName
         prefs.edit()
             .remove("current_file_uri")
-            .putString("current_file_name", "neues_modell.scad")
+            .putString("current_file_name", s.newModelFileName)
             .apply()
         saveCodeInternal(emptyTemplate)
-        appendLog("Neues Modell erstellt (\$fn = 32;).")
-        _statusMessage.value = "Neues Modell erstellt"
+        appendLog(s.logNewModelCreated)
+        _statusMessage.value = s.statusNewModelCreated
         evaluateInternal()
     }
 
     fun resetToSample() {
+        val s = currentStrings()
+        val sample = defaultSampleCode(s.isGerman)
         paramOverrides.clear()
         paramBoundsCache.clear()
-        _code.value = DEFAULT_SAMPLE_CODE
+        _code.value = sample
         _currentFileUri.value = null
-        _currentFileName.value = "beispiel_modell.scad"
+        _currentFileName.value = s.sampleModelFileName
         prefs.edit()
             .remove("current_file_uri")
-            .putString("current_file_name", "beispiel_modell.scad")
+            .putString("current_file_name", s.sampleModelFileName)
             .apply()
-        saveCodeInternal(DEFAULT_SAMPLE_CODE)
-        appendLog("Beispiel-Modell geladen.")
-        _statusMessage.value = "Beispiel geladen"
+        saveCodeInternal(sample)
+        appendLog(s.logSampleLoaded)
+        _statusMessage.value = s.statusSampleLoaded
         evaluateInternal()
+    }
+
+    fun onLanguageChanged() {
+        val s = currentStrings()
+        val currentTrimmed = _code.value.trim()
+        val isUnmodifiedSample = _currentFileUri.value == null &&
+            (currentTrimmed == DEFAULT_SAMPLE_CODE_DE.trim() || currentTrimmed == DEFAULT_SAMPLE_CODE_EN.trim())
+        if (isUnmodifiedSample) {
+            val localizedSample = defaultSampleCode(s.isGerman)
+            if (localizedSample != _code.value) {
+                paramOverrides.clear()
+                paramBoundsCache.clear()
+                _code.value = localizedSample
+                _currentFileName.value = s.sampleModelFileName
+                prefs.edit().putString("current_file_name", s.sampleModelFileName).apply()
+                saveCodeInternal(localizedSample)
+                evaluateInternal()
+            }
+        }
     }
 
     private fun resolveDisplayName(uri: Uri, contentResolver: ContentResolver, fallback: String = "modell.scad"): String {
@@ -264,9 +318,10 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun loadFromUri(uri: Uri, contentResolver: ContentResolver) {
+        val s = currentStrings()
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val fileName = resolveDisplayName(uri, contentResolver, "modell.scad")
+                val fileName = resolveDisplayName(uri, contentResolver, s.defaultFileName)
                 val isCompanionAsset = fileName.endsWith(".stl", ignoreCase = true) ||
                         fileName.endsWith(".dxf", ignoreCase = true) ||
                         fileName.endsWith(".svg", ignoreCase = true) ||
@@ -280,8 +335,8 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
                     val destFile = File(getApplication<Application>().filesDir, fileName)
                     destFile.writeBytes(bytes)
                     withContext(Dispatchers.Main) {
-                        appendLog("Datei '$fileName' (${bytes.size} Bytes) für import()/surface() im Projektverzeichnis bereitgestellt.")
-                        _statusMessage.value = "'$fileName' bereitgestellt"
+                        appendLog(s.logAssetStaged(fileName, bytes.size))
+                        _statusMessage.value = s.statusAssetStaged(fileName)
                         evaluateInternal()
                     }
                     return@launch
@@ -314,14 +369,14 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
                         .putString("current_file_name", fileName)
                         .apply()
                     saveCodeInternal(loadedCode)
-                    appendLog("Datei '$fileName' erfolgreich geladen (${loadedCode.length} Zeichen).")
-                    _statusMessage.value = "'$fileName' geladen"
+                    appendLog(s.logFileLoaded(fileName, loadedCode.length))
+                    _statusMessage.value = s.statusFileLoaded(fileName)
                     evaluateInternal()
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    appendLog("Fehler beim Öffnen der Datei: ${e.message}")
-                    _statusMessage.value = "Fehler beim Laden"
+                    appendLog(s.logFileOpenError(e.message))
+                    _statusMessage.value = s.statusLoadError
                 }
             }
         }
@@ -339,6 +394,7 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
             return
         }
 
+        val s = currentStrings()
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val outputStream = contentResolver.openOutputStream(uri, "wt")
@@ -352,12 +408,12 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
                 val fileName = _currentFileName.value
                 withContext(Dispatchers.Main) {
                     saveCodeInternal(_code.value)
-                    appendLog("Datei '$fileName' erfolgreich gespeichert.")
-                    _statusMessage.value = "'$fileName' gespeichert"
+                    appendLog(s.logFileSaved(fileName))
+                    _statusMessage.value = s.statusFileSaved(fileName)
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    appendLog("Direktes Überschreiben fehlgeschlagen (${e.message}). Bitte Speicherort neu wählen...")
+                    appendLog(s.logDirectOverwriteFailed(e.message))
                     _currentFileUri.value = null
                     prefs.edit().remove("current_file_uri").apply()
                     onNeedSaveAs()
@@ -367,6 +423,7 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun saveToUri(uri: Uri, contentResolver: ContentResolver) {
+        val s = currentStrings()
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val outputStream = contentResolver.openOutputStream(uri, "wt")
@@ -393,26 +450,27 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
                         .putString("current_file_name", fileName)
                         .apply()
                     saveCodeInternal(_code.value)
-                    appendLog("Datei erfolgreich gespeichert nach '$fileName'.")
-                    _statusMessage.value = "'$fileName' gespeichert"
+                    appendLog(s.logFileSavedTo(fileName))
+                    _statusMessage.value = s.statusFileSaved(fileName)
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    appendLog("Fehler beim Speichern der Datei: ${e.message}")
-                    _statusMessage.value = "Fehler beim Speichern"
+                    appendLog(s.logFileSaveError(e.message))
+                    _statusMessage.value = s.statusSaveError
                 }
             }
         }
     }
 
     fun exportStlToUri(uri: Uri, contentResolver: ContentResolver) {
+        val s = currentStrings()
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val mesh = _currentMesh.value
                 if (mesh.triangleCount == 0) {
                     withContext(Dispatchers.Main) {
-                        appendLog("STL-Export abgebrochen: Kein 3D-Modell berechnet.")
-                        _statusMessage.value = "Kein 3D-Modell zum Exportieren vorhanden"
+                        appendLog(s.logStlExportCancelled)
+                        _statusMessage.value = s.statusNoModelToExport
                     }
                     return@launch
                 }
@@ -421,15 +479,15 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
                     mesh.exportBinaryStl(outputStream)
                 }
 
-                val fileName = uri.lastPathSegment?.substringAfterLast('/')?.substringAfterLast(':') ?: "modell.stl"
+                val fileName = uri.lastPathSegment?.substringAfterLast('/')?.substringAfterLast(':') ?: s.defaultStlFileName
                 withContext(Dispatchers.Main) {
-                    appendLog("STL erfolgreich exportiert nach '$fileName' (${mesh.triangleCount} Dreiecke).")
-                    _statusMessage.value = "'$fileName' erfolgreich exportiert"
+                    appendLog(s.logStlExported(fileName, mesh.triangleCount))
+                    _statusMessage.value = s.statusStlExported(fileName)
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    appendLog("Fehler beim STL-Export: ${e.message}")
-                    _statusMessage.value = "Fehler beim STL-Export"
+                    appendLog(s.logStlExportError(e.message))
+                    _statusMessage.value = s.statusStlExportError
                 }
             }
         }
@@ -471,9 +529,10 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
 
     private fun evaluateInternal(syncFromCode: Boolean = true) {
         evaluateJob?.cancel()
+        val s = currentStrings()
         evaluateJob = viewModelScope.launch {
-            _renderState.value = RenderState.Evaluating(0.2f, "Berechne 3D-Modell (OpenSCAD Core)...")
-            appendLog("Starte 1:1 3D-Berechnung (OpenSCAD C++ / Manifold-Kern)...")
+            _renderState.value = RenderState.Evaluating(0.2f, s.renderEvaluatingCore)
+            appendLog(s.logRenderStarting)
 
             val startTime = System.currentTimeMillis()
 
@@ -509,12 +568,12 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
                     isFullRender = true
                 )
 
-                appendLog("Modell fertiggestellt (Offizieller OpenSCAD Kern): ${mesh.triangleCount} Dreiecke (${mesh.vertexCount} Vertices) in ${duration} ms.")
+                appendLog(s.logRenderFinished(mesh.triangleCount, mesh.vertexCount, duration))
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                _renderState.value = RenderState.Error("Fehler bei OpenSCAD-Berechnung: ${e.message}")
-                appendLog("FEHLER: ${e.message}")
+                _renderState.value = RenderState.Error(s.renderErrorPrefix(e.message))
+                appendLog(s.logErrorPrefix(e.message))
             }
         }
     }
@@ -525,6 +584,6 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun clearLogs() {
-        _logOutput.value = "[${timeFormat.format(Date())}] Konsole geleert."
+        _logOutput.value = "[${timeFormat.format(Date())}] ${currentStrings().logConsoleCleared}"
     }
 }

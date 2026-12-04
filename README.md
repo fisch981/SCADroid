@@ -4,7 +4,7 @@
 [![Platform: Android](https://img.shields.io/badge/Platform-Android%208.0%2B-green.svg)](https://developer.android.com)
 [![Engine: OpenSCAD WASM](https://img.shields.io/badge/Engine-OpenSCAD%20WASM%20%2B%20Manifold-orange.svg)](https://openscad.org)
 
-**[English](#english) | [Deutsch](#deutsch)**
+**[English](#english) | [Deutsch](#deutsch) | [Screenshots](#screenshots)**
 
 ---
 
@@ -69,3 +69,18 @@ cd SCADroid
 - **SCADroid** ist lizenziert unter der **GNU General Public License v2 (GPL-2.0)** mit der **CGAL-Ausnahmegenehmigung**. Siehe [LICENSE](LICENSE).
 - Detaillierte Lizenzangaben und Quellcode-Links aller Drittanbieter-Komponenten befinden sich in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 - **Markenhinweis**: *OpenSCAD* ist eine geschützte Marke der jeweiligen Urheber (Marius Kintel, Clifford Wolf und Mitwirkende). SCADroid ist ein unabhängiges Open-Source-Projekt und steht in keiner offiziellen Verbindung zum OpenSCAD-Entwicklerteam.
+
+---
+
+<a name="screenshots"></a>
+## Screenshots
+
+| Code-Editor / Code Editor | 3D-Ansicht / 3D View | Parameter / Parameters |
+| :---: | :---: | :---: |
+| <img src="screenshots/01-code-editor.png" width="210" alt="Code-Editor" /> | <img src="screenshots/02-3d-viewport.jpg" width="210" alt="3D-Ansicht" /> | <img src="screenshots/03-parameters.png" width="210" alt="Parameter" /> |
+| OpenSCAD-Editor mit Syntax-Highlighting, angepinnten Zeilennummern & Befehlsleiste<br>*OpenSCAD editor with syntax highlighting, pinned line numbers & command toolbar* | Interaktiver OpenGL ES 3.0 Viewport mit Farbdarstellung & Kamera-Schnellwahl<br>*Interactive OpenGL ES 3.0 viewport with color rendering & quick camera controls* | Automatisch generierte Customizer-Schieberegler direkt aus dem SCAD-Code<br>*Automatically generated Customizer sliders directly from SCAD code* |
+
+| Konsole / Console | Menü / Menu |
+| :---: | :---: |
+| <img src="screenshots/04-console.jpg" width="210" alt="Konsole" /> | <img src="screenshots/05-menu.png" width="210" alt="Menü" /> |
+| OpenSCAD-Konsole mit Compiler-Ausgaben & Render-Zeiten<br>*OpenSCAD console with compiler output & render timings* | Datei-, Export- & Sprachmenü (Öffnen, Speichern, STL-Export, DE/EN)<br>*File, export & language menu (Open, Save, STL Export, DE/EN)* |

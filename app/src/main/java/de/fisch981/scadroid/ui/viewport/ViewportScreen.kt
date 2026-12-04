@@ -162,7 +162,7 @@ fun ViewportScreen(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "3D VIEWPORT (OpenGL ES 3.0)",
+                            text = strings.viewportHeader,
                             style = MaterialTheme.typography.labelSmall,
                             color = ScadGold,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
@@ -269,7 +269,7 @@ fun ViewportScreen(
                 contentColor = Color.White,
                 modifier = Modifier.padding(bottom = 6.dp)
             ) {
-                Text("Top", style = MaterialTheme.typography.labelMedium)
+                Text(strings.viewportTopButton, style = MaterialTheme.typography.labelMedium)
             }
 
             // Fit / Reset Center

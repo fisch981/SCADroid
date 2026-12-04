@@ -512,6 +512,7 @@ fun SCADroidApp(
                                     .clickable {
                                         currentLanguage = lang
                                         LanguageManager.setSavedLanguage(context, lang)
+                                        viewModel.onLanguageChanged()
                                         showLanguageDialog = false
                                     }
                                     .padding(8.dp),
@@ -522,6 +523,7 @@ fun SCADroidApp(
                                     onClick = {
                                         currentLanguage = lang
                                         LanguageManager.setSavedLanguage(context, lang)
+                                        viewModel.onLanguageChanged()
                                         showLanguageDialog = false
                                     },
                                     colors = RadioButtonDefaults.colors(

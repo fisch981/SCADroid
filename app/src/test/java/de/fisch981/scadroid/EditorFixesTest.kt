@@ -7,6 +7,7 @@ import de.fisch981.scadroid.ui.i18n.GermanStrings
 import de.fisch981.scadroid.viewmodel.ProjectViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -65,8 +66,34 @@ class EditorFixesTest {
 
     @Test
     fun testSampleCodeUsesProperUmlaut() {
-        val sample = ProjectViewModel.DEFAULT_SAMPLE_CODE
-        assertTrue(sample.contains("/* [Qualität] */"))
-        assertFalse(sample.contains("Qualitaet"))
+        val sampleDe = ProjectViewModel.defaultSampleCode(true)
+        assertTrue(sampleDe.contains("/* [Qualität] */"))
+        assertTrue(sampleDe.contains("breite"))
+        assertFalse(sampleDe.contains("Qualitaet"))
+
+        val sampleEn = ProjectViewModel.defaultSampleCode(false)
+        assertTrue(sampleEn.contains("/* [Quality] */"))
+        assertTrue(sampleEn.contains("width"))
+        assertTrue(sampleEn.contains("height"))
+        assertTrue(sampleEn.contains("hole"))
+    }
+
+    @Test
+    fun testConsoleAndViewportStringsLocalizedConsistently() {
+        assertTrue(GermanStrings.terminalHeader.isNotBlank())
+        assertTrue(EnglishStrings.terminalHeader.isNotBlank())
+        assertNotEquals(GermanStrings.terminalHeader, EnglishStrings.terminalHeader)
+
+        assertTrue(GermanStrings.viewportHeader.isNotBlank())
+        assertTrue(EnglishStrings.viewportHeader.isNotBlank())
+        assertNotEquals(GermanStrings.viewportHeader, EnglishStrings.viewportHeader)
+
+        assertNotEquals(GermanStrings.viewportTopButton, EnglishStrings.viewportTopButton)
+        assertNotEquals(GermanStrings.logInitialized, EnglishStrings.logInitialized)
+        assertNotEquals(GermanStrings.logConsoleCleared, EnglishStrings.logConsoleCleared)
+        assertNotEquals(
+            GermanStrings.logRenderFinished(10, 30, 50),
+            EnglishStrings.logRenderFinished(10, 30, 50)
+        )
     }
 }

@@ -8,6 +8,12 @@ Dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/) und dem 
 
 ---
 
+## [0.1.33] - 2026-12-04
+
+### Geändert & Hinzugefügt / Changed & Added
+- **DE:** Screenshots im MinimalLauncher-Layout zur README hinzugefügt und Sprachumschaltung (DE/EN) durchgängig für Konsole, Statusmeldungen, Viewport und Beispielcode vervollständigt
+- **EN:** Added screenshots in MinimalLauncher layout to README and completed consistent DE/EN localization across console logs, status messages, 3D viewport, and sample code
+
 ## [0.1.32] - 2026-12-04
 
 ### Geändert & Hinzugefügt / Changed & Added
