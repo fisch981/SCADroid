@@ -47,7 +47,7 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
             hoehe = 15; // [5:1:40]
             bohrung = 7; // [2:1:14]
 
-            /* [Qualitaet] */
+            /* [Qualität] */
             ${'$'}fn = 32;
 
             difference() {

@@ -2,6 +2,7 @@ package de.fisch981.scadroid.ui.editor
 
 import android.graphics.Color as AndroidColor
 import android.graphics.Typeface
+import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,25 +32,50 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import de.fisch981.scadroid.ui.i18n.LocalStrings
 import de.fisch981.scadroid.ui.theme.DarkBackground
 import de.fisch981.scadroid.ui.theme.DarkBorder
 import de.fisch981.scadroid.ui.theme.DarkSurface
 import de.fisch981.scadroid.ui.theme.ScadGold
 import io.github.rosemoe.sora.widget.CodeEditor
 import io.github.rosemoe.sora.widget.component.EditorAutoCompletion
-import io.github.rosemoe.sora.widget.schemes.SchemeDarcula
+
+internal fun formatSnippetInsertion(lineBeforeCursor: String, snippetText: String): String {
+    val trimmed = lineBeforeCursor.trimEnd()
+    return if (trimmed.endsWith("}") || trimmed.endsWith(";")) {
+        val indent = lineBeforeCursor.takeWhile { it == ' ' || it == '\t' }
+        "\n$indent$snippetText"
+    } else {
+        snippetText
+    }
+}
+
+private fun getLineBeforeCursor(editor: CodeEditor): String {
+    val cursor = editor.cursor
+    val lineIdx = cursor.leftLine
+    val txt = editor.text
+    if (lineIdx < 0 || lineIdx >= txt.lineCount) return ""
+    val lineStr = txt.getLineString(lineIdx)
+    val col = cursor.leftColumn.coerceIn(0, lineStr.length)
+    return lineStr.substring(0, col)
+}
 
 @Composable
 fun CodeEditorView(
     code: String,
     onCodeChange: (String) -> Unit,
+    isVisible: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalStrings.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val editorState = remember { mutableStateOf<CodeEditor?>(null) }
+    val languageState = remember { mutableStateOf<OpenScadLanguage?>(null) }
     var currentPrefix by remember { mutableStateOf("") }
     var showAutoDropdown by remember { mutableStateOf(false) }
     var canUndo by remember { mutableStateOf(false) }
@@ -73,10 +99,15 @@ fun CodeEditorView(
     val labelStyle = MaterialTheme.typography.labelSmall
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(DarkBackground)
+        modifier = if (isVisible) {
+            modifier
+                .fillMaxSize()
+                .background(DarkBackground)
+        } else {
+            modifier
+        }
     ) {
+        if (isVisible) {
         // Quick Symbol & Dynamic Auto-Completion Toolbar
         LazyRow(
             modifier = Modifier
@@ -103,14 +134,14 @@ fun CodeEditorView(
                     leadingIcon = {
                         Icon(
                             Icons.AutoMirrored.Filled.Undo,
-                            contentDescription = "Rückgängig",
+                            contentDescription = strings.editorUndo,
                             modifier = Modifier.size(16.dp),
                             tint = if (canUndo) ScadGold else Color(0xFF666666)
                         )
                     },
                     label = {
                         Text(
-                            "Undo",
+                            strings.editorUndo,
                             style = labelStyle,
                             color = if (canUndo) Color.White else Color(0xFF666666),
                             fontWeight = FontWeight.Medium
@@ -146,14 +177,14 @@ fun CodeEditorView(
                     leadingIcon = {
                         Icon(
                             Icons.AutoMirrored.Filled.Redo,
-                            contentDescription = "Wiederholen",
+                            contentDescription = strings.editorRedo,
                             modifier = Modifier.size(16.dp),
                             tint = if (canRedo) ScadGold else Color(0xFF666666)
                         )
                     },
                     label = {
                         Text(
-                            "Redo",
+                            strings.editorRedo,
                             style = labelStyle,
                             color = if (canRedo) Color.White else Color(0xFF666666),
                             fontWeight = FontWeight.Medium
@@ -184,7 +215,7 @@ fun CodeEditorView(
                         },
                         label = {
                             Text(
-                                "✨ Befehle",
+                                "✨ ${strings.editorCommands}",
                                 style = labelStyle,
                                 color = Color(0xFFFFD54F),
                                 fontWeight = FontWeight.Bold
@@ -209,7 +240,7 @@ fun CodeEditorView(
                                 text = {
                                     Column {
                                         Text(snip.label, color = ScadGold, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                                        Text(snip.desc, color = Color(0xFFB0B0B0), style = MaterialTheme.typography.labelSmall)
+                                        Text(snip.description(strings.isGerman), color = Color(0xFFB0B0B0), style = MaterialTheme.typography.labelSmall)
                                     }
                                 },
                                 onClick = {
@@ -220,9 +251,12 @@ fun CodeEditorView(
                                             val cursor = editor.cursor
                                             editor.text.replace(cursor.leftLine, cursor.leftColumn - currentPrefix.length, cursor.leftLine, cursor.leftColumn, snip.commitText)
                                         } else {
-                                            editor.commitText(snip.commitText)
+                                            val insertText = formatSnippetInsertion(getLineBeforeCursor(editor), snip.commitText)
+                                            editor.commitText(insertText)
                                         }
                                         onCodeChange(editor.text.toString())
+                                        canUndo = editor.canUndo()
+                                        canRedo = editor.canRedo()
                                         currentPrefix = ""
                                     }
                                 }
@@ -278,18 +312,21 @@ fun CodeEditorView(
                     onClick = {
                         val editor = editorState.value ?: return@AssistChip
                         editor.requestFocus()
+                        val lineBefore = getLineBeforeCursor(editor)
                         when (token) {
                             "{}" -> editor.commitText("{\n    \n}")
                             "()" -> editor.commitText("()")
                             "[]" -> editor.commitText("[]")
-                            "cube()" -> editor.commitText("cube([10, 10, 10]);")
-                            "cylinder()" -> editor.commitText("cylinder(h = 10, r = 5);")
-                            "sphere()" -> editor.commitText("sphere(r = 10);")
-                            "difference()" -> editor.commitText("difference() {\n    \n}")
-                            "union()" -> editor.commitText("union() {\n    \n}")
+                            "cube()" -> editor.commitText(formatSnippetInsertion(lineBefore, "cube([10, 10, 10]);"))
+                            "cylinder()" -> editor.commitText(formatSnippetInsertion(lineBefore, "cylinder(h = 10, r = 5);"))
+                            "sphere()" -> editor.commitText(formatSnippetInsertion(lineBefore, "sphere(r = 10);"))
+                            "difference()" -> editor.commitText(formatSnippetInsertion(lineBefore, "difference() {\n    \n}"))
+                            "union()" -> editor.commitText(formatSnippetInsertion(lineBefore, "union() {\n    \n}"))
                             else -> editor.commitText(token)
                         }
                         onCodeChange(editor.text.toString())
+                        canUndo = editor.canUndo()
+                        canRedo = editor.canRedo()
                     },
                     label = {
                         Text(
@@ -306,6 +343,7 @@ fun CodeEditorView(
                 )
             }
         }
+        }
 
         // Native Sora Code Editor in Darcula Dark Theme mit OpenSCAD Syntax-Highlighting & Autovervollständigung
         AndroidView(
@@ -321,6 +359,7 @@ fun CodeEditorView(
                     typefaceLineNumber = Typeface.MONOSPACE
                     setTextSize(15f)
                     isLineNumberEnabled = true
+                    setPinLineNumber(true)
                     isWordwrap = false
 
                     // Auto-Completion & Highlighting Props
@@ -332,7 +371,8 @@ fun CodeEditorView(
                     isUndoEnabled = true
 
                     // OpenSCAD Sprachunterstützung (Syntax-Highlighting & Vervollständigung)
-                    val lang = OpenScadLanguage()
+                    val lang = OpenScadLanguage(strings.isGerman)
+                    languageState.value = lang
                     setEditorLanguage(lang)
 
                     val autoCompletion = getComponent(EditorAutoCompletion::class.java)
@@ -384,6 +424,15 @@ fun CodeEditorView(
             },
             update = { editor ->
                 editorState.value = editor
+                languageState.value?.setLanguage(strings.isGerman)
+                val targetVisibility = if (isVisible) View.VISIBLE else View.GONE
+                if (editor.visibility != targetVisibility) {
+                    editor.visibility = targetVisibility
+                    if (!isVisible) {
+                        editor.clearFocus()
+                        keyboardController?.hide()
+                    }
+                }
                 canUndo = editor.canUndo()
                 canRedo = editor.canRedo()
                 if (editor.text.toString() != code) {
@@ -398,9 +447,13 @@ fun CodeEditorView(
                     canRedo = editor.canRedo()
                 }
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
+            modifier = if (isVisible) {
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            } else {
+                Modifier
+            }
         )
     }
 }

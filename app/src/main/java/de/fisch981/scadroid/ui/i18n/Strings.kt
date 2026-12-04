@@ -12,6 +12,7 @@ enum class AppLanguage(val id: String, val titleDe: String, val titleEn: String)
 }
 
 data class Strings(
+    val isGerman: Boolean,
     val appTitle: String,
     val render: String,
     val rendering: String,
@@ -27,6 +28,11 @@ data class Strings(
     val languageSelectTitle: String,
     val version: String,
     val build: String,
+
+    // Editor Toolbar
+    val editorUndo: String,
+    val editorRedo: String,
+    val editorCommands: String,
     
     // Tabs
     val tabCode: String,
@@ -62,6 +68,7 @@ data class Strings(
 )
 
 val GermanStrings = Strings(
+    isGerman = true,
     appTitle = "SCADroid",
     render = "Render",
     rendering = "Berechne...",
@@ -77,6 +84,9 @@ val GermanStrings = Strings(
     languageSelectTitle = "Sprache wählen / Select Language",
     version = "Version",
     build = "Build",
+    editorUndo = "Rückgängig",
+    editorRedo = "Wiederholen",
+    editorCommands = "Befehle",
 
     tabCode = "Code",
     tab3dView = "3D-Ansicht",
@@ -107,6 +117,7 @@ val GermanStrings = Strings(
 )
 
 val EnglishStrings = Strings(
+    isGerman = false,
     appTitle = "SCADroid",
     render = "Render",
     rendering = "Rendering...",
@@ -122,6 +133,9 @@ val EnglishStrings = Strings(
     languageSelectTitle = "Select Language / Sprache wählen",
     version = "Version",
     build = "Build",
+    editorUndo = "Undo",
+    editorRedo = "Redo",
+    editorCommands = "Commands",
 
     tabCode = "Code",
     tab3dView = "3D View",

@@ -8,6 +8,12 @@ Dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/) und dem 
 
 ---
 
+## [0.1.32] - 2026-12-04
+
+### Geändert & Hinzugefügt / Changed & Added
+- **DE:** Editor-Toolbar vollständig lokalisiert (DE/EN), Umlaut im Beispielcode korrigiert, Zeilennummern angepinnt, automatischer Zeilenumbruch beim Einfügen von Befehlen und Erhalt der Undo/Redo-Historie beim Tab-Wechsel
+- **EN:** Fully localized editor toolbar and command snippets (DE/EN), fixed umlaut in sample code, pinned line numbers, automatic newline when inserting commands after statements, and preserved Undo/Redo history across tab switches
+
 ## [0.1.31] - 2026-11-19
 
 ### Geändert & Hinzugefügt / Changed & Added

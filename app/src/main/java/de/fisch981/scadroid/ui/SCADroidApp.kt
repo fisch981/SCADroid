@@ -556,11 +556,13 @@ fun SCADroidApp(
                 .background(DarkBackground)
                 .padding(innerPadding)
         ) {
+            CodeEditorView(
+                code = code,
+                onCodeChange = { viewModel.updateCode(it) },
+                isVisible = (selectedTab == 0),
+                modifier = Modifier.fillMaxSize()
+            )
             when (selectedTab) {
-                0 -> CodeEditorView(
-                    code = code,
-                    onCodeChange = { viewModel.updateCode(it) }
-                )
                 1 -> ViewportScreen(
                     renderState = renderState,
                     mesh = currentMesh
