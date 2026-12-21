@@ -1,0 +1,10 @@
+SCADroid is a modern native Android port of OpenSCAD — the popular script-only 3D CAD modeling software. It brings solid CSG modeling, real-time code editing, interactive 3D rendering, and direct 3D-printable STL export to mobile devices and tablets.
+
+Features:
+- Official OpenSCAD core engine (WebAssembly + fast Manifold CSG backend)
+- Full support for OpenSCAD syntax, modifiers (#, %, !, *), and 3D text()
+- Code editor (sora-editor) with syntax highlighting, autocomplete, Undo/Redo
+- Interactive OpenGL ES 3.0 3D touch viewport
+- One-tap binary STL export for 3D printing
+- Automatic OpenSCAD Customizer UI controls
+- Android Storage Access Framework (SAF) integration
