@@ -29,6 +29,10 @@
 - **Core Engine**: OpenSCAD WebAssembly runtime (`assets/openscad/openscad.js`) executed in a sandboxed, hardware-accelerated headless WebView with Base64/binary bridge.
 - **3D Renderer**: Native OpenGL ES 3.0 SurfaceView with custom shaders and binary STL mesh loader.
 
+### Download & Installation
+- **[Download Latest Release (GitHub Releases)](https://github.com/fisch981/SCADroid/releases/latest)**
+- **Automatic updates via [Obtainium](https://github.com/ImranR98/Obtainium):** Add `https://github.com/fisch981/SCADroid` as an app source.
+
 ### Building from Source
 Ensure you have the Android SDK (API 35) and JDK 17 installed.
 
@@ -64,6 +68,10 @@ cd SCADroid
 - **STL-Export für den 3D-Druck**: Sofortige Erzeugung von binären STL-Dateien direkt für Slicer-Software (Bambu Studio, PrusaSlicer, Cura), erreichbar über das Hauptmenü, das Viewport-HUD und den Floating Action Button.
 - **OpenSCAD Customizer**: Automatische Generierung von GUI-Steuerelementen (Schieberegler, Dropdowns, Checkboxen) aus SCAD-Variablen-Annotationen mit entprellter Live-Aktualisierung.
 - **Datei- & Freigabe-Verwaltung**: Nahtloses Öffnen und Speichern lokaler Dateien über das Storage Access Framework (SAF) sowie direktes Öffnen (VIEW/EDIT) und Teilen (SEND) von `.scad`- und `.stl`-Dateien aus externen Dateimanagern und Messengern.
+
+### Download & Installation
+- **[Neueste Version herunterladen (GitHub Releases)](https://github.com/fisch981/SCADroid/releases/latest)**
+- **Automatische Updates über [Obtainium](https://github.com/ImranR98/Obtainium):** Füge `https://github.com/fisch981/SCADroid` als App-Quelle hinzu.
 
 ### Lizenz & Rechtliche Hinweise
 - **SCADroid** ist lizenziert unter der **GNU General Public License v2 (GPL-2.0)** mit der **CGAL-Ausnahmegenehmigung**. Siehe [LICENSE](LICENSE).
