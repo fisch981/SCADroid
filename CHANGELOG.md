@@ -8,10 +8,18 @@ Dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/) und dem 
 
 ---
 
-## [0.1.33] - 2026-12-04
+## [0.2.0] - 2026-12-26
 
 ### Geändert & Hinzugefügt / Changed & Added
+- **DE:** UI-Mikro-Interaktionen (Tab Pill Glide, Button to Progress, Origin-Aware-Menüs, Toggle Squash & Haptik), R8-Optimierung sowie automatisierte Paparazzi-Screenshots hinzugefügt
+- **EN:** Added UI micro-interactions (tab pill glide, button to progress, origin-aware menus, toggle squash & haptics), R8 optimization, and automated Paparazzi screenshots
+
+## [0.1.33] - 2026-12-04
+
+### Deutsch
 - **DE:** Screenshots im MinimalLauncher-Layout zur README hinzugefügt und Sprachumschaltung (DE/EN) durchgängig für Konsole, Statusmeldungen, Viewport und Beispielcode vervollständigt
+
+### English
 - **EN:** Added screenshots in MinimalLauncher layout to README and completed consistent DE/EN localization across console logs, status messages, 3D viewport, and sample code
 
 ## [0.1.32] - 2026-12-04

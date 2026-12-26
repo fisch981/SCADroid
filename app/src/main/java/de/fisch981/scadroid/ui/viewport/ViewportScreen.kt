@@ -35,7 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlin.math.max
@@ -51,9 +53,11 @@ import de.fisch981.scadroid.ui.theme.ScadGold
 fun ViewportScreen(
     renderState: RenderState,
     mesh: TriangleMesh,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    glSurfaceContent: (@Composable () -> Unit)? = null
 ) {
     val strings = LocalStrings.current
+    val haptic = LocalHapticFeedback.current
     val renderer = remember { ScadGlRenderer() }
     val prevCenter = remember { androidx.compose.runtime.mutableStateOf<de.fisch981.scadroid.engine.Vector3?>(null) }
     val prevRadius = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -129,17 +133,21 @@ fun ViewportScreen(
                 }
             }
     ) {
-        // Native OpenGL ES 3.0 Surface
-        AndroidView(
-            factory = { context ->
-                GLSurfaceView(context).apply {
-                    setEGLContextClientVersion(3)
-                    setRenderer(renderer)
-                    renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
-                }
-            },
-            modifier = Modifier.fillMaxSize()
-        )
+        // Native OpenGL ES 3.0 Surface (or static preview override in screenshot tests)
+        if (glSurfaceContent != null) {
+            glSurfaceContent()
+        } else {
+            AndroidView(
+                factory = { context ->
+                    GLSurfaceView(context).apply {
+                        setEGLContextClientVersion(3)
+                        setRenderer(renderer)
+                        renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
         // Overlay HUD & Stats
         Column(
@@ -245,6 +253,7 @@ fun ViewportScreen(
             // Isometric Standardansicht
             SmallFloatingActionButton(
                 onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     renderer.yaw = 45f
                     renderer.pitch = 30f
                     renderer.distance = max(mesh.boundingRadius * 2.8f, 40f)
@@ -261,6 +270,7 @@ fun ViewportScreen(
             // Draufsicht (Top)
             SmallFloatingActionButton(
                 onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     renderer.yaw = 0f
                     renderer.pitch = 89.9f
                     renderer.distance = max(mesh.boundingRadius * 2.5f, 40f)
@@ -275,6 +285,7 @@ fun ViewportScreen(
             // Fit / Reset Center
             SmallFloatingActionButton(
                 onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     renderer.resetCamera(mesh)
                 },
                 containerColor = ScadGold,

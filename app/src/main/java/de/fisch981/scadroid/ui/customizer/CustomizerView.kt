@@ -32,10 +32,13 @@ import kotlin.math.round
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.fisch981.scadroid.model.CustomizerParam
 import de.fisch981.scadroid.ui.i18n.LocalStrings
+import de.fisch981.scadroid.ui.motion.ToggleSquashBox
 import de.fisch981.scadroid.ui.theme.DarkBackground
 import de.fisch981.scadroid.ui.theme.DarkBorder
 import de.fisch981.scadroid.ui.theme.DarkSurface
@@ -48,6 +51,7 @@ fun CustomizerView(
     modifier: Modifier = Modifier
 ) {
     val strings = LocalStrings.current
+    val haptic = LocalHapticFeedback.current
 
     Box(
         modifier = modifier
@@ -108,9 +112,13 @@ fun CustomizerView(
                                     var sliderValue by remember(param.name) {
                                         mutableFloatStateOf(param.value.toFloat())
                                     }
+                                    var lastHapticValue by remember(param.name) {
+                                        mutableFloatStateOf(param.value.toFloat())
+                                    }
                                     LaunchedEffect(param.value, isDragging) {
                                         if (!isDragging) {
                                             sliderValue = param.value.toFloat()
+                                            lastHapticValue = param.value.toFloat()
                                         }
                                     }
                                     val min = param.min?.toFloat() ?: 0f
@@ -144,7 +152,12 @@ fun CustomizerView(
                                             } else {
                                                 round(raw * 10f) / 10f
                                             }
-                                            sliderValue = snapped.coerceIn(min, max)
+                                            val clamped = snapped.coerceIn(min, max)
+                                            if (clamped != lastHapticValue) {
+                                                lastHapticValue = clamped
+                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            }
+                                            sliderValue = clamped
                                             onParameterChanged(param.copy(value = sliderValue.toDouble()))
                                         },
                                         onValueChangeFinished = {
@@ -188,19 +201,22 @@ fun CustomizerView(
                                             fontWeight = FontWeight.Medium,
                                             modifier = Modifier.weight(1f)
                                         )
-                                        Switch(
-                                            checked = checked,
-                                            onCheckedChange = {
-                                                checked = it
-                                                onParameterChanged(param.copy(value = it))
-                                            },
-                                            colors = SwitchDefaults.colors(
-                                                checkedThumbColor = Color(0xFF121212),
-                                                checkedTrackColor = ScadGold,
-                                                uncheckedThumbColor = Color(0xFFAAAAAA),
-                                                uncheckedTrackColor = Color(0xFF383838)
+                                        ToggleSquashBox(checked = checked) {
+                                            Switch(
+                                                checked = checked,
+                                                onCheckedChange = {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                    checked = it
+                                                    onParameterChanged(param.copy(value = it))
+                                                },
+                                                colors = SwitchDefaults.colors(
+                                                    checkedThumbColor = Color(0xFF121212),
+                                                    checkedTrackColor = ScadGold,
+                                                    uncheckedThumbColor = Color(0xFFAAAAAA),
+                                                    uncheckedTrackColor = Color(0xFF383838)
+                                                )
                                             )
-                                        )
+                                        }
                                     }
                                 }
                                 is CustomizerParam.StringParam -> {
